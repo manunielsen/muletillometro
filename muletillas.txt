@@ -1,0 +1,114 @@
+# Una muletilla por línea. Las líneas que empiezan por # se ignoran.
+# Puedes escribir expresiones de varias palabras. Los cambios se aplican al siguiente audio.
+# Si dos se solapan, cuenta la más larga.
+
+# Vacilaciones
+eh
+ehm
+em
+mm
+mmm
+hm
+hmm
+
+# Arrancar y rellenar
+bueno
+pues
+vale
+entonces
+a ver
+vamos a ver
+es que
+lo que pasa es que
+o sea
+es decir
+quiero decir
+digamos
+como que
+como si dijéramos
+en plan
+y nada
+y bueno
+en fin
+venga
+hombre
+mira
+claro
+tío
+tía
+
+# Buscar complicidad
+sabes
+ya sabes
+sabes lo que te digo
+sabes lo que te quiero decir
+entiendes
+me entiendes
+me explico
+no te digo más
+
+# Dejar la frase en el aire
+y tal
+y tal y cual
+y eso
+y todo eso
+y demás
+o algo así
+yo qué sé
+qué sé yo
+qué quieres que te diga
+por así decirlo
+por decirlo así
+por decirlo de alguna manera
+de alguna manera
+de alguna forma
+en cierto modo
+
+# Dar énfasis
+la verdad
+la verdad es que
+básicamente
+literalmente
+literal
+obviamente
+evidentemente
+sinceramente
+honestamente
+realmente
+de hecho
+al final
+al fin y al cabo
+a fin de cuentas
+en definitiva
+
+# De reunión y presentación
+a nivel de
+a día de hoy
+en base a
+de cara a
+el tema de
+lo que es
+lo que viene siendo
+lo que viene a ser
+
+# Desactivadas por ser demasiado ambiguas (quita el # para contarlas)
+# este
+# tipo
+# así
+# rollo
+# tal
+# nada
+# total
+# igual
+# vamos
+# oye
+# no
+# verdad
+# no sé
+# un poco
+# súper
+# totalmente
+# exacto
+# perfecto
+# macho
+# joder

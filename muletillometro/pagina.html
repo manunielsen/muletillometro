@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muletillómetro</title>
+<link rel="stylesheet" href="pagina.css">
+<script src="pagina.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="marca">Muletillómetro</p>
+  <h1>Habla con más seguridad</h1>
+  <p>Sube un audio y descubre tus muletillas. No sale de este equipo.</p>
+</header>
+<main>
+  <label id="zona">
+    <span id="linea" hidden></span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20v8M15 12v24M24 6v36M33 15v18M42 21v6"/></svg>
+    <span id="titulo" role="status"></span>
+    <span id="detalle"></span>
+    <input id="archivo" type="file" accept="audio/*,video/*">
+  </label>
+  <p id="error" role="alert" hidden></p>
+  <section id="resultado" aria-labelledby="resumen" hidden>
+    <h2 id="resumen" tabindex="-1"></h2>
+    <img id="tarjeta" width="1080" height="1080" alt="Tarjeta con el recuento y las muletillas más usadas">
+    <a id="descarga" download="muletillometro.png">Descargar tarjeta</a>
+    <div id="repetidas" hidden>
+      <h3>Otras palabras que repites</h3>
+      <ul></ul>
+      <p>No están en tu lista ni salen en la tarjeta. Si alguna es muletilla, añádela a muletillas.txt.</p>
+    </div>
+  </section>
+</main>
+<footer>Whisper puede omitir o inventar muletillas: la cifra es orientativa.</footer>
+</body>
+</html>

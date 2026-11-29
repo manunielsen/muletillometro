@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba Muletillómetro online</title>
+<meta name="description" content="Cuenta tus muletillas desde el navegador, sin instalar nada y sin subir tu audio.">
+<style>
+  :root { --azul: #1f5bff; --azul-oscuro: #1940b8; --tinta: #06122e; --hielo: #eef4ff; color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { font: 1.25rem/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--tinta); background: var(--hielo); text-align: center; }
+  main { display: flex; flex-direction: column; align-items: center; gap: 1.75rem; min-height: 100vh; padding: 2rem clamp(1.25rem, 4vw, 3.5rem) 3rem; }
+  a { color: var(--azul-oscuro); font-weight: 700; }
+  .marca { font-size: 1.5rem; color: var(--tinta); text-decoration: none; }
+  h1 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 900; font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
+  p { max-width: 38rem; text-wrap: balance; }
+  #zona { display: grid; place-items: center; gap: .75rem; width: min(100%, 40rem); padding: 2.5rem 1.5rem; border: 3px dashed var(--azul); border-radius: 2rem; background: #fff; font-weight: 700; cursor: pointer; }
+  #zona.encima { background: #dfe9ff; }
+  #zona.ocupada { opacity: .5; pointer-events: none; }
+  #zona input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  #zona:focus-within { outline: 3px solid var(--tinta); outline-offset: 4px; }
+  .boton { display: inline-block; border: 0; padding: 1rem 2.2rem; border-radius: 3rem; background: var(--azul-oscuro); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  select, textarea { font: inherit; color: inherit; border: 2px solid var(--azul); border-radius: 1rem; background: #fff; padding: .6rem 1rem; max-width: 100%; text-align: center; }
+  label[for="modelo"] { display: flex; flex-direction: column; align-items: center; gap: .5rem; width: min(100%, 24rem); font-weight: 700; }
+  #modelo { width: 100%; font-size: 1.05rem; }
+  details { width: min(100%, 40rem); }
+  summary { cursor: pointer; font-weight: 700; }
+  textarea { width: 100%; margin-top: 1rem; }
+  #linea { width: min(100%, 40rem); height: .5rem; border-radius: 1rem; background: linear-gradient(90deg, #dfe9ff, var(--azul), #5c97ff, #dfe9ff); background-size: 200% 100%; animation: correr 1.2s linear infinite; }
+  @keyframes correr { to { background-position: -200% 0; } }
+  #estado:empty { display: none; }
+  #grabar { width: min(100%, 24rem); padding-block: 1.4rem; font-size: 1.5rem; touch-action: manipulation; }
+  #grabar.grabando { background: var(--tinta); box-shadow: 0 0 0 0 var(--azul); animation: latir 1.4s ease-out infinite; }
+  #grabar:disabled { opacity: .5; cursor: default; }
+  @keyframes latir { to { box-shadow: 0 0 0 1rem rgb(31 91 255 / 0); } }
+  #reloj { font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #resultado { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; width: 100%; }
+  canvas { width: min(100%, 34rem); height: auto; border-radius: 1.5rem; box-shadow: 0 1rem 3rem rgb(6 18 46 / .18); }
+  .acciones { display: grid; gap: .75rem; width: min(100%, 34rem); }
+  .accion { display: flex; align-items: center; justify-content: center; gap: .65rem; min-height: 3.5rem; padding: .9rem 1.5rem; border: 2px solid var(--azul-oscuro); border-radius: 1.1rem; background: var(--azul-oscuro); color: #fff; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 .75rem 1.75rem rgb(31 91 255 / .3); transition: transform .15s ease-out; touch-action: manipulation; }
+  .accion:active { transform: scale(.98); }
+  .accion svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  #compartir:not([hidden]) + #descargar { border-color: rgb(31 91 255 / .3); background: #fff; color: var(--azul-oscuro); box-shadow: none; }
+  #repetidas { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+  h2 { font-size: 1.5rem; line-height: 1.2; }
+  ul { list-style: none; padding: 0; }
+  @media (max-width: 600px) {
+    body { font-size: 1rem; }
+    main { gap: 1.25rem; padding-top: 1.25rem; }
+    .marca { font-size: 1.15rem; }
+    h1 { font-size: 1.85rem; }
+    .boton { padding: .75rem 1.5rem; }
+    #grabar { padding-block: .9rem; font-size: 1.15rem; }
+    #reloj { font-size: 2rem; }
+    #zona { padding: 1.25rem 1rem; border-width: 2px; border-radius: 1.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { #linea, #grabar.grabando { animation: none; } .accion { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="marca" href="./">Muletillómetro</a>
+  <h1>Pruébalo sin instalar nada</h1>
+  <p>Graba hasta 3 minutos o sube un audio. Se analiza en tu propio navegador y no se sube a ningún sitio. La primera vez se descargan unos 80 MB, así que mejor con wifi.</p>
+
+  <label for="modelo" id="opcion-modelo">Modelo
+    <select id="modelo">
+      <option value="onnx-community/whisper-base">Rápido (unos 80 MB)</option>
+      <option value="onnx-community/whisper-small">Más preciso y lento (unos 250 MB)</option>
+    </select>
+  </label>
+
+  <button id="grabar" class="boton" type="button">Grabar audio</button>
+  <p id="reloj" role="timer" hidden></p>
+
+  <label id="zona">
+    O sube un audio que ya tengas
+    <span class="boton">Elegir archivo</span>
+    <input id="archivo" type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus">
+  </label>
+
+  <div id="linea" hidden></div>
+  <p id="estado" role="status"></p>
+
+  <section id="resultado" hidden>
+    <canvas id="tarjeta" role="img"></canvas>
+    <div class="acciones">
+      <button id="compartir" class="accion" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+        Compartir tarjeta
+      </button>
+      <button id="descargar" class="accion" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        Guardar imagen
+      </button>
+    </div>
+    <div id="repetidas" hidden>
+      <h2>Otras palabras que repites</h2>
+      <ul></ul>
+      <p>No están en tu lista ni salen en la tarjeta. Si alguna es muletilla, añádela abajo y se vuelve a contar.</p>
+    </div>
+  </section>
+
+  <details>
+    <summary>Cambiar las muletillas que se cuentan</summary>
+    <textarea id="lista" rows="10" aria-label="Muletillas, una por línea"></textarea>
+  </details>
+
+  <p>Esta versión usa un modelo pequeño: falla más que la de tu PC y puede saltarse muletillas. Para afinar, <a href="./#instalar">instálala en local</a>.</p>
+</main>
+<script type="module" src="probar.js"></script>
+</body>
+</html>

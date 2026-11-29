@@ -1,0 +1,14 @@
+[project]
+name = "muletillometro"
+version = "0.1.0"
+description = "Cuenta muletillas en castellano sin sacar el audio de tu equipo"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["faster-whisper>=1.2", "pillow>=10.1"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

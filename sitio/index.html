@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muletillómetro: cuenta tus muletillas en local</title>
+<meta name="description" content="Proyecto open source que cuenta muletillas en castellano sin subir tu audio a ningún sitio.">
+<style>
+  :root { --azul: #1f5bff; --azul-claro: #5c97ff; --azul-oscuro: #1940b8; --tinta: #06122e; --hielo: #eef4ff; --margen: clamp(1.25rem, 4vw, 3.5rem); color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 1.25rem/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--tinta); }
+  section { min-height: 100vh; padding: var(--margen); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+  .marca { font-size: 1.75rem; font-weight: 700; text-align: center; }
+  .pie { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; text-align: center; }
+  .pie p { max-width: 36rem; text-wrap: balance; }
+  .boton { padding: 1rem 2.2rem; border-radius: 3rem; background: var(--tinta); color: #fff; font-weight: 700; text-decoration: none; }
+  .boton:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+  #frase { background: var(--azul); color: #fff; }
+  h1 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 900; font-size: clamp(2.2rem, min(5.5vw, 8.5vh), 5.5rem); line-height: 1.3; letter-spacing: -.04em; align-self: center; max-width: 18em; text-align: center; text-wrap: balance; }
+  h1 span { white-space: nowrap; }
+  h1 em { display: inline-block; font-style: normal; padding: 0 .22em .06em; border-radius: .5em .5em .5em .08em; background: #fff; color: var(--azul-oscuro); box-shadow: 0 .08em 0 var(--tinta); transform: rotate(var(--giro)); animation: saltar .5s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: var(--retraso); }
+  /* Sin opacidad: el texto se lee aunque la animación no llegue a ejecutarse. */
+  @keyframes saltar { from { transform: scale(.85); } }
+
+  #medidor { background: var(--tinta); color: var(--hielo); align-items: center; justify-content: center; text-align: center; }
+  #medidor svg { width: min(100%, 62rem, 95vh); height: auto; }
+  #medidor text { font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; fill: var(--hielo); font-size: 30px; }
+  #medidor .cifra { font-size: 130px; font-weight: 700; }
+  #medidor .aguja { transform-origin: 400px 400px; transform: rotate(96deg); }
+  #medidor h2 { font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; font-size: clamp(2.5rem, 6.5vw, 6rem); line-height: 1; text-transform: uppercase; }
+  #medidor h2 span { color: var(--azul-claro); }
+  #medidor .boton { background: var(--azul-claro); color: var(--tinta); }
+
+  #grabacion { background: #fff; }
+  #grabacion h2 { align-self: center; max-width: 14ch; text-align: center; text-wrap: balance; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 900; font-size: clamp(2.8rem, 7vw, 7rem); line-height: 1.05; letter-spacing: -.04em; }
+  #grabacion h2 span { color: var(--azul-oscuro); }
+  #grabacion .boton { background: var(--azul-oscuro); }
+  .onda { position: relative; display: flex; align-items: center; gap: min(3px, .25vw); height: 38vh; min-height: 15rem; margin-inline: calc(-1 * var(--margen)); padding-inline: 1rem; }
+  .onda i { flex: 1; border-radius: 9px; background: #c4d7fb; }
+  .onda i.marcada { background: var(--azul); }
+  .onda b { position: absolute; transform: translateX(-50%); font-size: clamp(1.1rem, 2.6vw, 2.4rem); white-space: nowrap; }
+  .onda i { transition: transform .5s cubic-bezier(.2, 1.6, .4, 1) var(--retraso), background-color .3s var(--retraso); }
+  .onda b { transition: scale .4s cubic-bezier(.2, 1.6, .4, 1) var(--retraso); }
+  .onda.espera i { transform: scaleY(.08); background: #c4d7fb; transition: none; }
+  .onda.espera b { scale: 0; transition: none; }
+
+  .fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+  .boton.claro { background: #fff; color: var(--tinta); }
+
+  #instalar { background: var(--hielo); align-items: center; justify-content: center; text-align: center; }
+  #instalar h2 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 900; font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
+  #instalar > p { max-width: 36rem; text-wrap: balance; }
+  #instalar ol { list-style-position: inside; padding: 0; width: min(100%, 46rem); display: grid; gap: 1.5rem; font-weight: 700; }
+  pre { margin-top: .5rem; padding: 1rem; border-radius: 1rem; background: var(--tinta); color: var(--hielo); font: 400 1rem/1.7 "Cascadia Code", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; text-align: center; }
+  button.boton { border: 0; font: inherit; font-weight: 700; cursor: pointer; background: var(--azul-oscuro); }
+  summary { cursor: pointer; font-weight: 700; }
+  details { width: min(100%, 46rem); }
+
+  footer { padding: 2rem var(--margen); background: var(--tinta); color: var(--hielo); text-align: center; }
+
+  @media (max-width: 600px) {
+    body { font-size: 1rem; }
+    /* Mismo ritmo en todos los bloques: aire entre grupos, sin estirarlos a pantalla completa. */
+    section { min-height: 0; padding-block: 4rem; gap: 3.5rem; }
+    .marca { font-size: 1.25rem; }
+    .boton { padding: .75rem 1.5rem; }
+    .pie { gap: 2rem; }
+    .fila { gap: 1rem; }
+    h1 { font-size: 1.75rem; }
+    #medidor h2, #grabacion h2, #instalar h2 { font-size: 2rem; }
+    .onda { height: 12rem; min-height: 0; }
+    pre { font-size: .875rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h1 em { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section id="frase">
+    <p class="marca">Muletillómetro</p>
+    <h1>
+      <span><em style="--giro:-3deg;--retraso:.2s">Bueno</em>,</span>
+      <span><em style="--giro:2deg;--retraso:.45s">pues</em>,</span>
+      <em style="--giro:-2deg;--retraso:.7s">eh…</em>
+      queríamos
+      <em style="--giro:3deg;--retraso:.95s">o&nbsp;sea</em>
+      presentar,
+      <span><em style="--giro:-3deg;--retraso:1.2s">en&nbsp;plan</em>,</span>
+      el proyecto.
+    </h1>
+    <div class="pie">
+      <p>¿Te suena? Muletillómetro escucha tu audio y cuenta cada una, sin que salga de tu ordenador.</p>
+      <div class="fila">
+        <a class="boton claro" href="probar.html">Probar online</a>
+        <a class="boton" href="#instalar">Instálalo en tu PC</a>
+        <a class="boton" href="https://github.com/manunielsen/muletillometro">Ver en GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="medidor">
+    <svg viewBox="0 0 800 450" role="img" aria-label="Medidor de ejemplo marcando 8 muletillas por minuto">
+      <path d="M80 400A320 320 0 0 1 720 400" fill="none" stroke="#17305f" stroke-width="86"/>
+      <path class="relleno" d="M80 400A320 320 0 0 1 720 400" fill="none" stroke="#5c97ff" stroke-width="86" stroke-dasharray="536 1006"/>
+      <path d="M80 400A320 320 0 0 1 720 400" fill="none" stroke="#06122e" stroke-width="86" stroke-dasharray="4 63.02" stroke-dashoffset="2"/>
+      <text x="80" y="440" text-anchor="middle">0</text>
+      <text x="720" y="440" text-anchor="middle">15</text>
+      <g class="aguja"><path d="M230 389L92 400L230 411Z" fill="#eef4ff"/></g>
+      <text class="cifra" x="400" y="330" text-anchor="middle">8,0</text>
+      <text x="400" y="378" text-anchor="middle">muletillas por minuto (ejemplo)</text>
+    </svg>
+    <h2>¿Cuánto marcas <span>tú?</span></h2>
+    <div class="pie">
+      <p>Dale un audio. Lo mide en tu propio ordenador.</p>
+      <a class="boton" href="https://github.com/manunielsen/muletillometro">Ver en GitHub</a>
+    </div>
+  </section>
+
+  <section id="grabacion">
+    <h2>Escúchate como <span>te escuchan.</span></h2>
+    <div class="onda" role="img" aria-label="Onda de audio de ejemplo con las muletillas señaladas">
+      <b style="left:14%;top:0;--retraso:280ms">eh · 0:12</b>
+      <b style="left:39%;bottom:0;--retraso:780ms">o sea · 1:48</b>
+      <b style="left:63%;top:0;--retraso:1260ms">en plan · 3:05</b>
+      <b style="left:82%;bottom:0;--retraso:1640ms">pues · 4:21</b>
+    </div>
+    <div class="pie">
+      <p>Cada muletilla de tu audio, contada. Todo en tu ordenador.</p>
+      <a class="boton" href="https://github.com/manunielsen/muletillometro">Ver en GitHub</a>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <h2>Úsalo en tu PC, en local.</h2>
+    <p>Tu audio no sale del ordenador. Necesitas Git, Python 3.10 o superior y una tarjeta gráfica NVIDIA.</p>
+    <button class="boton" type="button" id="copiar" aria-live="polite">Copiar para Claude</button>
+    <p>Pégalo en Claude Code y te guía en la instalación. O hazlo a mano con estos cuatro pasos en PowerShell.</p>
+    <details>
+      <summary>Ver lo que se copia</summary>
+      <pre id="encargo">Instala Muletillómetro en mi ordenador con Windows.
+Repositorio: https://github.com/manunielsen/muletillometro
+
+1. Comprueba que tengo Git, Python 3.10 o superior y una GPU NVIDIA. Si falta algo, dímelo y para.
+2. Lee el README y el código antes de instalar nada, y avísame si ves algo raro.
+3. Pídeme permiso antes de instalar o descargar (el modelo large-v3 ocupa unos 3 GB).
+4. Clona el repositorio, crea un entorno virtual e instala lo que indica el README.
+5. Pasa los tests y arranca la app en http://127.0.0.1:8765
+6. No subas mis audios ni mis textos a ningún sitio.</pre>
+    </details>
+    <ol>
+      <li>Descarga el proyecto
+        <pre>git clone https://github.com/manunielsen/muletillometro.git
+cd muletillometro</pre>
+      </li>
+      <li>Instala las dependencias
+        <pre>pip install -e ".[dev]"
+pip install nvidia-cublas-cu12 nvidia-cudnn-cu12</pre>
+      </li>
+      <li>Descarga el modelo (una vez, unos 3 GB)
+        <pre>python -c "from faster_whisper import download_model; download_model('large-v3')"</pre>
+      </li>
+      <li>Arráncalo y abre http://127.0.0.1:8765
+        <pre>python -m muletillometro</pre>
+      </li>
+    </ol>
+    <a class="boton" href="https://github.com/manunielsen/muletillometro">Ver en GitHub</a>
+  </section>
+</main>
+<footer>Whisper puede omitir o inventar muletillas: el recuento es orientativo. Licencia MIT.</footer>
+<script>
+  const TOTAL_BARRAS = 90;
+  const CENTROS_MARCADOS = [0.14, 0.39, 0.63, 0.82];
+  const MEDIO_ANCHO_MARCA = 0.02;
+  const DURACION_MS = 2000;
+  const onda = document.querySelector(".onda");
+  for (let indice = 0; indice < TOTAL_BARRAS; indice++) {
+    const barra = document.createElement("i");
+    const posicion = indice / TOTAL_BARRAS;
+    barra.style.height = `${12 + Math.abs(Math.sin(indice * 0.7) * Math.cos(indice * 0.23)) * 58}%`;
+    barra.style.setProperty("--retraso", `${posicion * DURACION_MS}ms`);
+    if (CENTROS_MARCADOS.some((centro) => Math.abs(centro - posicion) < MEDIO_ANCHO_MARCA)) barra.className = "marcada";
+    onda.append(barra);
+  }
+
+  const VALOR_EJEMPLO = 8;
+  const VALOR_MAXIMO = 15;
+  const LARGO_ARCO = Math.PI * 320;
+  const medidor = document.querySelector("#medidor svg");
+  const aguja = medidor.querySelector(".aguja");
+  const relleno = medidor.querySelector(".relleno");
+  const cifra = medidor.querySelector(".cifra");
+  const frenar = (avance) => 1 - (1 - avance) ** 3;
+  const rebotar = (avance) => 1 + 2.7 * (avance - 1) ** 3 + 1.7 * (avance - 1) ** 2;
+  let fotograma = 0;
+
+  function pintarMedidor(valorAguja, valorLectura) {
+    aguja.style.transform = `rotate(${(valorAguja / VALOR_MAXIMO) * 180}deg)`;
+    relleno.style.strokeDasharray = `${(valorLectura / VALOR_MAXIMO) * LARGO_ARCO} ${LARGO_ARCO + 1}`;
+    cifra.textContent = valorLectura.toFixed(1).replace(".", ",");
+  }
+
+  function subirMedidor() {
+    const inicio = performance.now();
+    const avanzar = (ahora) => {
+      const avance = Math.min(Math.max((ahora - inicio) / DURACION_MS, 0), 1);
+      pintarMedidor(VALOR_EJEMPLO * rebotar(avance), VALOR_EJEMPLO * frenar(avance));
+      if (avance < 1) fotograma = requestAnimationFrame(avanzar);
+    };
+    fotograma = requestAnimationFrame(avanzar);
+  }
+
+  function animarAlEntrar(elemento, empezar, reiniciar) {
+    let enMarcha = false;
+    new IntersectionObserver(([entrada]) => {
+      if (entrada.intersectionRatio >= 0.5 && !enMarcha) {
+        enMarcha = true;
+        empezar();
+      } else if (!entrada.isIntersecting) {
+        enMarcha = false;
+        reiniciar();
+      }
+    }, { threshold: [0, 0.5] }).observe(elemento);
+  }
+
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    animarAlEntrar(medidor, subirMedidor, () => {
+      cancelAnimationFrame(fotograma);
+      pintarMedidor(0, 0);
+    });
+    animarAlEntrar(onda, () => onda.classList.remove("espera"), () => onda.classList.add("espera"));
+  }
+
+  const AVISO_COPIADO_MS = 2500;
+  const botonCopiar = document.querySelector("#copiar");
+  const encargo = document.querySelector("#encargo");
+  const textoBoton = botonCopiar.textContent;
+
+  botonCopiar.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(encargo.textContent);
+      botonCopiar.textContent = "Copiado";
+    } catch {
+      encargo.closest("details").open = true;
+      getSelection().selectAllChildren(encargo);
+      botonCopiar.textContent = "Pulsa Ctrl+C para copiar";
+    }
+    setTimeout(() => { botonCopiar.textContent = textoBoton; }, AVISO_COPIADO_MS);
+  });
+</script>
+</body>
+</html>

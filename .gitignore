@@ -1,0 +1,26 @@
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.venv/
+.env
+.netlify/
+
+# Nunca subir audios, transcripciones ni resultados personales
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.flac
+*.aac
+*.mp4
+*.webm
+privado/
+/tarjeta*.png
+/*.txt
+!/muletillas.txt
+!/palabras-comunes.txt
+.claude/
+
+# Notas internas de diseño
+PRODUCT.md

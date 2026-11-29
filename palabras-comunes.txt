@@ -1,0 +1,29 @@
+# Palabras que no se proponen como repetidas: sostienen la frase y salen siempre.
+# Puedes poner varias por línea. Las líneas que empiezan por # se ignoran.
+
+# Artículos, preposiciones y conjunciones
+el la los las un una unos unas lo al del
+a ante bajo con contra de desde durante en entre hacia hasta mediante para por según sin sobre tras
+y e ni o u pero sino aunque porque que si como cuando donde mientras
+
+# Pronombres y determinantes
+yo tú él ella ello nosotros nosotras vosotros vosotras ellos ellas usted ustedes
+me te se nos os le les mí ti sí conmigo contigo
+mi mis tu tus su sus nuestro nuestra nuestros nuestras vuestro vuestra vuestros vuestras
+este esta estos estas esto ese esa esos esas eso aquel aquella aquellos aquellas aquello
+algo alguien algún alguno alguna algunos algunas nadie ningún ninguno ninguna
+otro otra otros otras mismo misma mismos mismas todo toda todos todas cada varios varias
+mucho mucha muchos muchas poco poca pocos pocas tanto tanta tantos tantas
+quien quienes cual cuales cuyo qué quién cuál cómo cuándo dónde cuánto
+
+# Adverbios muy frecuentes
+no más menos muy también tampoco aquí ahí allí
+
+# Verbos auxiliares y comodín
+ser soy eres es somos sois son era eras éramos eran fue fui fuimos fueron sea sean será serán sería siendo sido
+estar estoy estás está estamos estáis están estaba estaban estuvo esté estén estará estaría estando estado
+haber he has ha hemos habéis han había habían hay hubo haya habrá habría habido
+tener tengo tienes tiene tenemos tenéis tienen tenía tenían tuvo tenga tendrá tendría
+hacer hago haces hace hacemos hacen hacía hizo haga hecho haciendo
+ir voy vas va vamos vais van iba iban
+poder puedo puedes puede podemos podéis pueden podía podría pueda
