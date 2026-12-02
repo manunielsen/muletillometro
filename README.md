@@ -1,5 +1,7 @@
 # Muletillómetro
 
+[![Pruebas](https://github.com/manunielsen/muletillometro/actions/workflows/tests.yml/badge.svg)](https://github.com/manunielsen/muletillometro/actions/workflows/tests.yml)
+
 Web: <https://muletillometro.manunielsen.com>
 
 Cuenta las muletillas en castellano de un audio y genera una tarjeta para compartir. Todo en local.
@@ -89,6 +91,10 @@ node --test tests/contar.test.mjs
 ## Web del proyecto
 
 `sitio/` es la web estática (Cloudflare). Incluye la versión online, `sitio/probar.html`.
+
+## Contribuir
+
+Las incidencias y mejoras son bienvenidas. Lee [`CONTRIBUTING.md`](CONTRIBUTING.md) antes de compartir audios o abrir un cambio.
 
 ## Licencia
 
